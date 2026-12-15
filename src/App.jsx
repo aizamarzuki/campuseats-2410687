@@ -14,6 +14,7 @@ import SeedPage from './pages/SeedPage.jsx'
 import BecomeVendorPage from './pages/BecameVendorPage.jsx'
 import AdminPage from './pages/AdminPage.jsx'
 import RoleRoute from './components/RoleRoute.jsx'
+import DashboardPage from './pages/DashboardPage.jsx'
 
 function App() {
   return (
@@ -37,10 +38,7 @@ function App() {
 
               {/* Role-protected routes */}
               <Route element={<RoleRoute roles={['vendor']} />}>
-                <Route path="dashboard" element={<VendorPage />} />
-              </Route>
-              <Route element={<RoleRoute roles={['student']} />}>
-                <Route path="become-vendor" element={<BecomeVendorPage />} />
+                <Route path="dashboard" element={<DashboardPage />} />
               </Route>
               <Route element={<RoleRoute roles={['admin']} />}>
                 <Route path="admin" element={<AdminPage />} />
