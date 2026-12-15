@@ -29,6 +29,7 @@ export async function placeOrders(user, cart, details) {
       pickupTime: details.pickupTime,
       vendorId,
       vendorName: lines[0].item.vendorName || 'Campus Vendor',
+      vendorOwnerUid: lines[0].item.vendorOwnerUid ?? null,
       // Digit 7 Personal Feature: Include `note` on every item in Firestore
       items: lines.map(({ item, qty, note = '' }) => ({
         itemId: item.id,

@@ -9,7 +9,7 @@ import {
 
 const EMPTY = { name: '', description: '', price: '', category: '', photoUrl: '' }
 
-export default function MenuManager({ vendorId }) {
+function MenuManager({ vendorId }) {
   const { data: menu } = useSubscription(subscribeToMenu, [vendorId], [])
   const [values, setValues] = useState(EMPTY)
   const [error, setError] = useState('')
@@ -77,3 +77,4 @@ export default function MenuManager({ vendorId }) {
     </div>
   )
 }
+export default MenuManager

@@ -7,6 +7,8 @@ export function useVendor(vendorId) {
   const [error, setError] = useState(null)
 
   useEffect(() => {
+    if (!vendorId) return
+
     const stopVendor = subscribeToVendor(vendorId, setVendor, (err) =>
       setError(err.message)
     )
@@ -14,7 +16,6 @@ export function useVendor(vendorId) {
       setError(err.message)
     )
 
-    // TODO 2: Return one cleanup function stopping both listeners
     return () => {
       stopVendor()
       stopMenu()
