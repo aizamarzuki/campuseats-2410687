@@ -43,7 +43,13 @@ function BecomeVendorPage() {
       <label htmlFor="location">Location</label>
       <input id="location" name="location" value={values.location} onChange={handleChange} />
       <label htmlFor="openHours">Opening hours</label>
-      <input id="openHours" name="openHours" value={values.openHours} onChange={handleChange} />
+        <input
+          id="openHours"
+          name="openHours"
+          placeholder="e.g. Mon–Fri, 8:00 AM – 6:00 PM"
+          value={values.openHours}
+          onChange={handleChange}
+        />
       {error && <p className="field-error" role="alert">{error}</p>}
       <button type="submit" className="btn">Apply</button>
     </form>
