@@ -83,3 +83,19 @@ The AI generated code importing components from `react-router-dom`, which is obs
   3. Kept the strict execution order (create admin profile first, re-seed with `approved: true`, assign `ownerUid`, then deploy `firestore.rules`) to avoid empty home-page queries or `permission-denied` blocks.
 - One thing the AI got wrong and how I fixed it:
   When writing the student update rule in `firestore.rules`, checking `request.resource.data.keys().hasOnly(['pickupTime'])` fails because `request.resource.data` represents the entire document after the write rather than only the changed fields. I fixed it by using `request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pickupTime'])` so Firestore compares only the modified keys.
+
+  ## Week 8: 
+- Tool(s): Gemini
+- What I asked for:
+  1. How to apply React performance optimisations (`React.memo`, `useCallback`, `useMemo`, and `React.lazy` with `Suspense`) across the app and lazy-load route pages in `Layout.jsx`.
+  2. How to set up Vitest and React Testing Library (`vite.config.js`, `src/setupTests.js`), extract `validateCheckout` into `src/validation.js`, and write tests for `validation.test.js`, `MenuItemCard.test.jsx`, and `ProtectedRoute.test.jsx`.
+  3. How to deploy the Vite production build and `firestore.rules` to Firebase Hosting with an SPA rewrite rule in `firebase.json`.
+  4. How to extract my Digit 7 personal feature (**Order notes per item**) into a pure `setItemNote` function in `src/features.js` with unit tests in `src/__tests__/features.test.js`.
+  - How to draft the M2 Firebase Milestone Report, generate the Mermaid data model diagram for Figure 2.0, explain my `firestore.rules` accurately, and prepare `REFLECTION.md`.
+- What I kept, changed or rejected, and why:
+  1. Kept the pure `setItemNote` helper (trimming whitespace and capping notes at `MAX_NOTE_LENGTH = 120`) and wired it into `CartProvider.jsx` so the app and Vitest tests share the exact same logic.
+  2. Updated Section 2.2 of the M2 report to explain my actual `firestore.rules` (`allow write:` with the `vendorOwner(vendorId)` helper and `isAdmin()`) instead of the generic example rule.
+  3. Kept the `AI Use Statement` in the M2 report concise since full details live here in `AI_USAGE.md`.
+- One thing the AI got wrong and how I fixed it:
+  - The initial `firestore.rules` playground instructions used placeholder IDs (`<YOUR_VENDOR_ID>`), which caused a `Null value error` on line 10 inside `vendorOwner(vendorId)` when calling `get(...).data.ownerUid`. I fixed it by checking my Firestore **Data** tab and testing with real document IDs from my shop.
+  Similarly, when migrating checkout to Firestore, `CheckoutForm.jsx` still called `placeOrder` from `useCart()`, throwing `TypeError: placeOrder is not a function`. I refactored it to accept `onPlaceOrder` as a prop from `CartPage.jsx` and await it asynchronously.
