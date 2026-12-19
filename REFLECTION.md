@@ -79,12 +79,15 @@ Layout routes wrap shared UI elements (like headers and footers) inside a master
 
 1. Order Security Rule Explained:
 
-allow update: if signedIn()
-&& resource.data.studentUid == request.auth.uid
-&& resource.data.status == 'Received'
-&& request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pickupTime']);
-
-Line 1 checks that the user is logged in via Firebase Auth (`signedIn()`). Line 2 verifies that the logged-in user's UID matches the `studentUid` stored on the existing order document so students cannot edit each other's orders. Line 3 checks that the order's current status is still `Received`, locking changes once the vendor starts cooking. Line 4 uses `diff(...).affectedKeys().hasOnly(['pickupTime'])` to guarantee that only `pickupTime` is modified, blocking any attempts to alter `total`, `status`, or `items` (including item notes).
+match /menu/{itemId} {
+  allow read: if true;
+  allow write: if isAdmin() || (signedIn() && vendorOwner(vendorId) == request.auth.uid);
+}
+•	match /menu/{itemId} - Nested inside match /vendors/{vendorId}, so it applies to every menu item document inside any vendor's menu subcollection.
+•	allow read: if true; - Allows both guests and signed-in students to browse vendor menus publicly without logging in.
+•	allow write: - Covers all modifying actions (create, update, and delete) in a single rule.
+•	if isAdmin() - Grants write access if the signed-in user's users/{uid} document has role == 'admin'.
+•	|| (signedIn() && vendorOwner(vendorId) == request.auth.uid); - Otherwise, requires the user to be authenticated (request.auth != null) and calls the vendorOwner(vendorId) helper function to confirm their UID matches the parent vendor document's ownerUid. This prevents students or rival vendors from altering prices, availability, or items.
 
 2. Collection Access Control Summary:**
 - `users/{uid}`: Readable by the owning user or an admin; creatable only by that user with `role == 'student'`; updatable by an admin (who can change roles) or the user (provided `role` stays unchanged); deletable only by an admin.
@@ -94,3 +97,14 @@ Line 1 checks that the user is logged in via Firebase Auth (`signedIn()`). Line 
 
 3. Why UI Hiding Is Not Security:
 Hiding buttons or wrapping pages in `<RoleRoute>` only runs inside the user's browser, where anyone can open DevTools (F12) or call the Firestore SDK directly with `updateDoc()` to overwrite a menu item's price. Real security comes from `firestore.rules`, which Google's servers evaluate on every database request before allowing any read or write.
+
+## Week 8
+
+1. List your tests (at least 3). For each: what it checks, and what bug it would catch.
+I wrote four Vitest test suites covering validation, UI components, route protection, and my personal feature. First, `src/__tests__/validation.test.js` checks that `validateCheckout` accepts a complete order, reports every missing field (`name`, `mahallah`, `pickupTime`), and rejects pickup times outside opening hours (`23:15`); this catches broken form validation before invalid orders ever reach Firestore. Second, `src/__tests__/MenuItemCard.test.jsx` verifies that dish names and prices render with two decimal places (`RM 7.50`), clicking **Add to cart** calls `onAdd` with the item object, and unavailable items show a disabled **Sold out** button; this prevents regressions where users could accidentally add out-of-stock items or trigger broken click handlers. Third, `src/__tests__/ProtectedRoute.test.jsx` mocks `useAuth` to confirm guests visiting `/orders` are redirected to `/login` while signed-in users see the page, catching authentication bypass or broken redirect bugs without hitting live Firebase services. Finally, `src/__tests__/features.test.js` tests my personal feature (#7: Order notes per item) via `setItemNote`, proving that normal notes are trimmed without mutating the original cart, whitespace-only notes become empty strings, and overly long notes are capped at `MAX_NOTE_LENGTH` (120 characters).
+
+2. Your deployment: the steps you ran, your live URL, and one problem you hit (e.g. 404 on refresh) with its fix.
+CampusEats is deployed to Firebase Hosting at `https://campuseats-2410687.web.app`. To set it up, I installed `firebase-tools`, authenticated with `firebase login`, and ran `firebase init hosting` while choosing `dist` as the public directory and enabling the single-page app rewrite option. I then added `"deploy": "npm run build && firebase deploy"` to `package.json` and ran `npm run deploy` to build the Vite bundle and upload both the static assets and `firestore.rules`. One problem that occurs with single-page React apps on Hosting is hitting a 404 error when refreshing or opening deep links such as `/orders` directly in a new tab. Configuring `"rewrites": [{ "source": "**", "destination": "/index.html" }]` inside `firebase.json` fixed this by routing every request back to the React app so client-side routing works cleanly.
+
+3. One decision from Weeks 5–8 you would make differently now, and why.
+Looking back across Weeks 5–8, I would standardise component prop contracts and extract pure helper functions—such as `validateCheckout` and `setItemNote`—much earlier, ideally when building the cart and checkout flow in Weeks 5–6. Keeping validation, formatting, and state-update logic directly inside React components made migrating from `localStorage` to Firestore much more error-prone. For example, leftover assumptions caused prop mismatches like `placeOrder` versus `onPlaceOrder` in `CheckoutForm.jsx` that broke checkout at runtime. Designing small, pure functions with clear inputs and outputs from the start would have prevented those bugs, simplified the Firestore refactor, and made writing Vitest unit tests significantly faster.

@@ -1,21 +1,21 @@
+import { Suspense } from 'react'
 import { Outlet } from 'react-router'
 import Header from './Header.jsx'
 import Footer from './Footer.jsx'
+import { Loading } from './Status.jsx'
 
-/**
- * Layout Component
- * Serves as the main page wrapper containing persistent Header and Footer.
- */
 function Layout() {
   return (
-    <>
+    <div className="app">
       <Header />
       <main className="container">
-        {/* Outlet dynamically renders child page route components */}
-        <Outlet />
+        <Suspense fallback={<Loading />}>
+          <Outlet />
+        </Suspense>
       </main>
       <Footer />
-    </>
+    </div>
   )
 }
+
 export default Layout
